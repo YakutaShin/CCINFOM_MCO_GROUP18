@@ -4,18 +4,12 @@ import com.relief.model.Confirmation;
 
 import java.time.LocalDateTime;
 
-/**
- * The save-time rules for a final destination acknowledgment.
- * Pure logic (no database) so it can be unit tested. The DAO calls it AFTER locking
- * the dispatch and line rows, so the facts in LineContext cannot change underneath us.
- */
 public final class ConfirmationValidator {
 
     public static final int MAX_RECEIVED = 120;   // CONFIRMATIONS.RECEIVED  VARCHAR(120)
     public static final int MAX_ACKREF   = 60;    // CONFIRMATIONS.ACKREF    VARCHAR(60)
     public static final int MAX_REMARKS  = 500;   // CONFIRMATIONS.REMARKS   VARCHAR(500)
 
-    /** Facts about the dispatch line being acknowledged (read while holding row locks). */
     public static class LineContext {
         private final String dispType;
         private final String dispStat;
@@ -37,18 +31,12 @@ public final class ConfirmationValidator {
 
     private ConfirmationValidator() { }
 
-    /** Trim text; a blank optional remark becomes null (never a fake placeholder). */
     public static Confirmation normalize(Confirmation c) {
         return new Confirmation(c.getDispNo() == null ? null : c.getDispNo().trim(), c.getLineNo(),
                 c.getRecvAt(), c.getRecordAt(), c.getRecvQty(), c.getDmgQty(),
                 trimOrNull(c.getReceived()), trimOrNull(c.getAckRef()), trimOrNull(c.getRemarks()));
     }
 
-    /**
-     * Is this line allowed to hold an acknowledgment at all?
-     * creating=true  : dispatch must still be Released (Confirmed would mean every line is already done).
-     * creating=false : correcting/deleting, so Released or Confirmed are both fine.
-     */
     public static void checkLine(LineContext ctx, boolean creating) throws ValidationException {
         if (!"Delivery".equals(ctx.getDispType())) {
             throw new ValidationException("This dispatch is a warehouse pickup. Pickups are confirmed by "
@@ -75,7 +63,6 @@ public final class ConfirmationValidator {
         }
     }
 
-    /** Full check of one acknowledgment against its line. */
     public static void validate(Confirmation c, LineContext ctx, boolean creating, LocalDateTime now)
             throws ValidationException {
         checkLine(ctx, creating);
