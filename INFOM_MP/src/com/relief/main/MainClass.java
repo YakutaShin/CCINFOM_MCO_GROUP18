@@ -5,6 +5,7 @@ import com.relief.model.Receipt;
 import com.relief.model.Report1Row;
 import com.relief.service.Member1Service;
 import com.relief.ui.Member2Menu;
+import com.relief.ui.Member4Menu;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -24,6 +25,7 @@ public class MainClass {
                 System.out.println("\nRelief Logistics Management System");
                 System.out.println("1. Item management and Supporting Warehouse Receipts (Abad)");
                 System.out.println("2. Site management and dispatch participation (Bacagan)");
+                System.out.println("3. Dispatch management, lot lines, and release reporting (Crisologo)");
                 System.out.println("4. Final acknowledgments and delivery discrepancy reporting (Jacla)");
                 System.out.println("0. Exit");
                 System.out.print("\nPlease choose an option: ");
@@ -35,15 +37,18 @@ public class MainClass {
                     case "2":
                         new Member2Menu(scanner).showMenu();
                         break;
+                    case "3":
+                        MainClass3.showMenu(scanner);
+                        break;
                     case "4":
-                        new com.relief.ui.Member4Menu(scanner).showMenu();
+                        new Member4Menu(scanner).showMenu();
                         break;
                     case "0":
                         isRunning = false;
                         System.out.println("Goodbye.");
                         break;
                     default:
-                        System.out.println("Invalid choice. Select 0, 1, 2, or 4.");
+                        System.out.println("Invalid choice. Select 0, 1, 2, 3, or 4.");
                 }
             }
         }

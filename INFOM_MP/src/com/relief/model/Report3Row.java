@@ -1,67 +1,34 @@
 package com.relief.model;
 
 public class Report3Row {
+    private String itemCode;
+    private String itemName;
+    private String unit;
+    private String dispType;
+    private int positiveLineCount;
+    private int distinctDispatchCount;
+    private int distinctLotCount;
+    private int totalReleasedQty;
 
-	private String itemCode;
-	private String itemName;
-	private String unit;
-	private long releasedLineCount;
-	
-	private String dispatchMethod;
-	private long dispatchCount;
-	
-	private long lotCount;
-	
-	private long totalReleasedQuantity;
-	
-	public String getItemCode() {
-		return itemCode;
-	}
+    public Report3Row(String itemCode, String itemName, String unit, String dispType,
+                      int positiveLineCount, int distinctDispatchCount,
+                      int distinctLotCount, int totalReleasedQty) {
+        this.itemCode = itemCode;
+        this.itemName = itemName;
+        this.unit = unit;
+        this.dispType = dispType;
+        this.positiveLineCount = positiveLineCount;
+        this.distinctDispatchCount = distinctDispatchCount;
+        this.distinctLotCount = distinctLotCount;
+        this.totalReleasedQty = totalReleasedQty;
+    }
 
-	public String getItemName() {
-		return itemName;
-	}
-
-
-	public String getUnit() {
-		return unit;
-	}
-
-	public long getReleasedLineCount() {
-		return releasedLineCount;
-	}
-
-	public String getDispatchMethod() {
-		return dispatchMethod;
-	}
-
-	public long getDispatchCount() {
-		return dispatchCount;
-	}
-
-	public long getLotCount() {
-		return lotCount;
-	}
-
-	public long getTotalReleasedQuantity() {
-		return totalReleasedQuantity;
-	}
-
-	public Report3Row(String itemCode, String itemName, String unit, long releasedLineCount, String dispatchMethod,
-			long dispatchCount, long lotCount, long totalReleasedQuantity) {
-		super();
-		this.itemCode = itemCode;
-		this.itemName = itemName;
-		this.unit = unit;
-		this.releasedLineCount = releasedLineCount;
-		this.dispatchMethod = dispatchMethod;
-		this.dispatchCount = dispatchCount;
-		this.lotCount = lotCount;
-		this.totalReleasedQuantity = totalReleasedQuantity;
-	}
-
-	
-	
-	
-	
+    public String getItemCode() { return itemCode; }
+    public String getItemName() { return itemName; }
+    public String getUnit() { return unit; }
+    public String getDispType() { return dispType; }
+    public int getPositiveLineCount() { return positiveLineCount; }
+    public int getDistinctDispatchCount() { return distinctDispatchCount; }
+    public int getDistinctLotCount() { return distinctLotCount; }
+    public int getTotalReleasedQty() { return totalReleasedQty; }
 }
