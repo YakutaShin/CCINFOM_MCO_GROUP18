@@ -36,7 +36,7 @@ public class MainClass {
                         new Member2Menu(scanner).showMenu();
                         break;
                     case "4":
-                        new Member4Menu(scanner).run();
+                        new com.relief.ui.Member4Menu(scanner).showMenu();
                         break;
                     case "0":
                         isRunning = false;

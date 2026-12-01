@@ -16,26 +16,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Service for John Paul Jacla: CONFIRMATIONS module + Report 4.
- *
- * Every write follows the same recipe, inside ONE transaction:
- *   1. lock the dispatch row, then the line row (FOR UPDATE)  -> two staff cannot race
- *   2. validate against the locked facts (ConfirmationValidator)
- *   3. write the acknowledgment
- *   4. re-derive the dispatch state (Released <-> Confirmed) from the acknowledgments that now exist
- *   5. commit; any failure rolls back, so the previous valid state is preserved
- *
- * Locking the dispatch row first also serializes two people acknowledging DIFFERENT lines of the same
- * delivery, so the "last line acknowledged -> Confirmed" decision can never be made on stale counts.
- *
- * @author John Paul Jacla (Member 4)
- */
 public final class Member4Service {
 
-    private final DatabaseUtil db = new DatabaseUtil();   // the group's shared connection helper
+    private final DatabaseUtil db = new DatabaseUtil();  
 
-    // ----------------------------------------------------------------------------- reads
 
     public List<EligibleLine> findEligibleLines() throws SQLException {
         try (Connection con = db.getConnection();
@@ -97,7 +81,6 @@ public final class Member4Service {
         }
     }
 
-    /** An evidence reference already used for this dispatch, offered as a convenience (never auto-saved). */
     public Optional<String> findAckRefHint(String dispNo) throws SQLException {
         try (Connection con = db.getConnection();
              PreparedStatement ps = con.prepareStatement(Member4Queries.ACK_HINT)) {
@@ -108,7 +91,6 @@ public final class Member4Service {
         }
     }
 
-    // ----------------------------------------------------------------------------- writes
 
     public void create(Confirmation input) throws SQLException, ValidationException {
         Confirmation c = ConfirmationValidator.normalize(input);
@@ -145,10 +127,6 @@ public final class Member4Service {
         }
     }
 
-    /**
-     * Correct an existing acknowledgment. The line identity (DISP_NO, LINE_NO) never changes.
-     * {@code original} is exactly what the user loaded; it is used for stale-write protection.
-     */
     public void update(Confirmation original, Confirmation changed) throws SQLException, ValidationException {
         Confirmation c = ConfirmationValidator.normalize(new Confirmation(
                 original.getDispNo(), original.getLineNo(), changed.getRecvAt(), changed.getRecordAt(),
@@ -179,12 +157,6 @@ public final class Member4Service {
         }
     }
 
-    /**
-     * Delete a VERIFIED ERRONEOUS acknowledgment (the menu asks for explicit confirmation).
-     * If this was what made the delivery Confirmed, the dispatch goes back to Released in the SAME
-     * transaction, so a delivery is never left Confirmed without all its acknowledgments.
-     * This does not restore warehouse stock and does not touch actual releases.
-     */
     public void delete(Confirmation original) throws SQLException, ValidationException {
         try (Connection con = db.getConnection()) {
             con.setAutoCommit(false);
@@ -205,9 +177,7 @@ public final class Member4Service {
         }
     }
 
-    // ----------------------------------------------------------------------------- helpers
 
-    /** Lock dispatch header, then the line, and return the facts needed for validation. */
     private LineContext lockLine(Connection con, String dispNo, int lineNo)
             throws SQLException, ValidationException {
         String type;
@@ -244,11 +214,6 @@ public final class Member4Service {
         }
     }
 
-    /**
-     * Rule from the case: a delivery is Confirmed when EVERY positively released line has its final
-     * acknowledgment. Derive the state from the acknowledgments that actually exist, so it is correct
-     * after a create, a correction, or a delete. Only Released <-> Confirmed ever changes here.
-     */
     private void syncDispatchState(Connection con, String dispNo) throws SQLException {
         int positive;
         int missing;
@@ -269,7 +234,6 @@ public final class Member4Service {
         }
     }
 
-    /** Bind the "values as loaded" used by the stale-write WHERE clause, starting at index {@code from}. */
     private void bindLoaded(PreparedStatement ps, int from, Confirmation o) throws SQLException {
         int n = from;
         ps.setString(n++, o.getDispNo());
@@ -280,18 +244,17 @@ public final class Member4Service {
         ps.setInt(n++, o.getDmgQty());
         ps.setString(n++, o.getReceived());
         ps.setString(n++, o.getAckRef());
-        setNullableString(ps, n++, o.getRemarks());   // remarks = ?
-        setNullableString(ps, n, o.getRemarks());     // ? IS NULL
+        setNullableString(ps, n++, o.getRemarks());   
+        setNullableString(ps, n, o.getRemarks());    
     }
 
     private static void setNullableString(PreparedStatement ps, int idx, String v) throws SQLException {
         if (v == null) ps.setNull(idx, Types.VARCHAR); else ps.setString(idx, v);
     }
 
-    // ----------------------------------------------------------------------------- Report 4
 
     public List<Report4Row> report4(Report4Criteria criteria) throws SQLException, ValidationException {
-        Member4Queries.Query q = Member4Queries.report4(criteria);       // validates dates, minimum and category
+        Member4Queries.Query q = Member4Queries.report4(criteria);       
         try (Connection con = db.getConnection();
              PreparedStatement ps = con.prepareStatement(q.getSql())) {
             Member4Queries.bind(ps, q.getParams());

@@ -1,0 +1,8 @@
+{
+    "java.project.sourcePaths": [
+        "INFOM_MP/src"
+    ],
+    "java.project.referencedLibraries": [
+        "INFOM_MP/lib/mysql-connector-j-26.10.0.jar"
+    ]
+}

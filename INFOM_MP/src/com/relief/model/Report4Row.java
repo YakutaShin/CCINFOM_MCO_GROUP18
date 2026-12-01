@@ -1,6 +1,5 @@
 package com.relief.model;
 
-/** One row of Report 4: one site and one item, built only from acknowledged delivery lines. */
 public class Report4Row {
     private String siteNo;
     private String siteName;

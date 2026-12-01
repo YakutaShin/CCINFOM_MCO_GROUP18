@@ -1,4 +1,4 @@
-package com.relief.main;
+package com.relief.ui;
 
 import com.relief.model.*;
 import com.relief.service.Member4Service;
@@ -17,7 +17,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Scanner;
 
-
 public final class Member4Menu {
 
     private static final DateTimeFormatter SHOW = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -31,11 +30,11 @@ public final class Member4Menu {
     private final Scanner in;
     private final Member4Service service = new Member4Service();
 
+    public Member4Menu() { this(new Scanner(System.in)); }
+
     public Member4Menu(Scanner in) { this.in = in; }
 
-    // =============================================================================== main loop
-
-    public void run() {
+    public void showMenu() {
         while (true) {
             System.out.println("\n=== Final Destination Acknowledgments (John Paul Jacla) ===");
             System.out.println("  1  Delivery lines awaiting acknowledgment   (received quantity = UNKNOWN)");
@@ -67,7 +66,6 @@ public final class Member4Menu {
         }
     }
 
-    // =============================================================================== 1. awaiting
 
     private void showAwaiting() throws SQLException {
         List<EligibleLine> lines = service.findEligibleLines();
@@ -97,7 +95,6 @@ public final class Member4Menu {
         return m;
     }
 
-    // =============================================================================== 2. create
 
     private void recordNew() throws SQLException, ValidationException {
         List<EligibleLine> all = service.findEligibleLines();
@@ -140,7 +137,6 @@ public final class Member4Menu {
 
         String hint = service.findAckRefHint(dispNo).orElse(null);
 
-        // enter values; on a rule violation allow correcting instead of losing everything
         while (true) {
             System.out.println("\nAcknowledging " + target.getDispNo() + " line " + target.getLineNo() + ": "
                     + target.getRelQty() + " " + target.getUnit() + " of " + target.getItemName()
@@ -184,7 +180,6 @@ public final class Member4Menu {
         return null;
     }
 
-    // =============================================================================== 3. search
 
     private void searchAndList() throws SQLException, ValidationException {
         System.out.println("\nSearch acknowledgments. Press Enter to skip any filter.");
@@ -238,7 +233,6 @@ public final class Member4Menu {
         }
     }
 
-    // =============================================================================== 4. open + correct
 
     private void openAndCorrect() throws SQLException, ValidationException {
         ConfirmationDetail d = askForDetail();
@@ -281,7 +275,6 @@ public final class Member4Menu {
         System.out.println("Remarks         : " + (d.getRemarks() == null ? "(none)" : d.getRemarks()));
     }
 
-    // =============================================================================== 5. delete
 
     private void deleteOne() throws SQLException, ValidationException {
         ConfirmationDetail d = askForDetail();
@@ -310,8 +303,6 @@ public final class Member4Menu {
         }
         return d.get();
     }
-
-    // =============================================================================== 6. report 4
 
     private void runReport4() throws SQLException, ValidationException {
         System.out.println("\nREPORT 4: Acknowledged Delivery Quantities by Site and Item");
@@ -369,7 +360,6 @@ public final class Member4Menu {
                 + "released to the site.\n       Quantities are in each item's own unit and must not be added across different units.");
     }
 
-    // =============================================================================== input helpers
 
     private String ask(String prompt) {
         System.out.print(prompt);
@@ -394,7 +384,6 @@ public final class Member4Menu {
         return s.equalsIgnoreCase("y") || s.equalsIgnoreCase("yes");
     }
 
-    /** Whole number between lo and hi. Enter returns def when def != null, otherwise it asks again. */
     private int askInt(String prompt, Integer def, int lo, int hi) {
         while (true) {
             String s = ask(prompt);
