@@ -11,7 +11,15 @@ import java.util.Scanner;
 
 public class Member2Menu {
     private final Member2Service service = new Member2Service();
-    private final Scanner sc = new Scanner(System.in);
+    private final Scanner sc;
+
+    public Member2Menu() {
+        this(new Scanner(System.in));
+    }
+
+    public Member2Menu(Scanner sc) {
+        this.sc = sc;
+    }
 
     public void showMenu() {
         while (true) {
